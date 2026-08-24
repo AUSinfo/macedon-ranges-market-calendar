@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Weekends — Macedon Ranges (calendar view)</title>
+<meta name="description" content="Which farmers market is on each weekend in the Macedon Ranges, with a link to every market's Facebook page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Karla:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16241F;
+    --ink-soft:#4A5B54;
+    --stone:#E4E7DC;
+    --stone-2:#D6DACB;
+    --rule:#C1C7B4;
+    --beet:#7A2E43;
+    --blossom:#EDA3B7;
+    --leaf:#2E5A4B;
+    --paper:#FBFAF5;
+    --display:"Bricolage Grotesque",system-ui,sans-serif;
+    --body:"Karla",system-ui,sans-serif;
+    --mono:"DM Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--stone);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.45;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px 72px}
+
+  /* ---------- masthead ---------- */
+  .masthead{padding:44px 0 26px;border-bottom:2px solid var(--ink)}
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 14px;
+  }
+  h1{
+    font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,10vw,4.4rem);
+    line-height:.92;letter-spacing:-.03em;margin:0;
+  }
+  h1 span{display:block;color:var(--beet)}
+  .standfirst{max-width:34ch;margin:16px 0 0;color:var(--ink-soft);font-size:1.02rem}
+
+  /* ---------- this weekend ---------- */
+  .now{margin:28px 0 8px;background:var(--ink);color:var(--paper);border-radius:2px;overflow:hidden}
+  .now-label{
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    padding:14px 20px 0;color:#9FB3A9;
+  }
+  .now-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#2C3D36;margin-top:14px}
+  .now-cell{background:var(--ink);padding:18px 20px 22px;min-height:132px}
+  .now-day{font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em;margin-bottom:12px}
+  .now-cell.sat .now-day{color:var(--blossom)}
+  .now-cell.sun .now-day{color:#8FD3B8}
+  .now .note{color:var(--blossom)}
+  .now .mkt{border-top:1px solid #2C3D36;padding-top:10px;margin-top:10px}
+  .now .mkt:first-of-type{border-top:0;padding-top:0;margin-top:0}
+  .now .mkt-name{font-family:var(--display);font-weight:700;font-size:1.12rem;line-height:1.15}
+  .now .meta{color:#9FB3A9}
+  .now a.fb{color:var(--paper);border-color:#4A6157}
+  .now a.fb:hover{background:#2C3D36}
+  .now .none{color:#7C9188;font-style:italic}
+
+  /* ---------- controls ---------- */
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    padding:22px 0 18px;border-bottom:1px solid var(--rule);
+  }
+  button{font-family:var(--body);font-size:.86rem;font-weight:700;cursor:pointer}
+  .toggle{
+    background:transparent;border:1.5px solid var(--ink);color:var(--ink);
+    border-radius:999px;padding:8px 16px;transition:background .15s,color .15s;
+  }
+  .toggle[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .ics{background:var(--beet);border:1.5px solid var(--beet);color:#fff;border-radius:999px;padding:8px 16px;margin-left:auto}
+  .ics:hover{background:#5F2234;border-color:#5F2234}
+  :focus-visible{outline:2.5px solid var(--beet);outline-offset:2px}
+
+  /* ---------- ledger ---------- */
+  .colhead{
+    display:none;position:sticky;top:0;z-index:5;background:var(--stone);
+    grid-template-columns:1fr 1fr;gap:14px;padding:12px 0 8px;border-bottom:1.5px solid var(--ink);
+  }
+  .colhead span{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+  .month{
+    font-family:var(--display);font-weight:800;font-size:1.6rem;letter-spacing:-.02em;
+    margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule);
+  }
+  .month em{font-style:normal;color:var(--ink-soft);font-weight:500;font-size:1rem;font-family:var(--mono)}
+  .weekend{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
+  .slot{background:var(--paper);border-left:4px solid var(--rule);padding:14px 16px}
+  .slot.sat{border-left-color:var(--beet)}
+  .slot.sun{border-left-color:var(--leaf)}
+  .slot-day{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px}
+  .slot.sat .slot-day strong{color:var(--beet)}
+  .slot.sun .slot-day strong{color:var(--leaf)}
+  .slot-day strong{font-weight:500}
+  .mkt+.mkt{border-top:1px solid var(--stone-2);padding-top:11px;margin-top:11px}
+  .mkt-name{font-family:var(--display);font-weight:700;font-size:1.04rem;line-height:1.2;letter-spacing:-.01em}
+  .meta{font-size:.85rem;color:var(--ink-soft);margin-top:3px}
+  .note{font-size:.8rem;color:var(--beet);margin-top:3px}
+  a.fb{
+    display:inline-block;margin-top:8px;font-size:.78rem;font-weight:700;text-decoration:none;
+    color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:4px 11px;
+    transition:background .15s;
+  }
+  a.fb:hover{background:var(--stone-2)}
+  a.fb+a.fb{margin-left:7px}
+  a.map{border-color:var(--blossom)}
+  a.map:hover{background:var(--blossom)}
+  .now a.map{border-color:var(--blossom);color:var(--blossom)}
+  .now a.map:hover{background:var(--blossom);color:var(--ink)}
+  .none{font-size:.9rem;color:#8A9790;font-style:italic}
+  .slot.empty{background:transparent;border-left-color:var(--stone-2)}
+
+  /* ---------- month grid ---------- */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0 0 12px}
+  .dow{
+    font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-soft);text-align:center;padding-bottom:3px;
+  }
+  .dow.wend{color:var(--ink)}
+  .day{
+    background:var(--paper);border-radius:2px;min-height:44px;padding:4px;
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .day.blank{background:transparent}
+  .day.wend{background:#F5F4EA;box-shadow:inset 0 0 0 1px var(--stone-2)}
+  .day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+  .num{font-family:var(--mono);font-size:11px;line-height:1;color:var(--ink-soft)}
+  .day.wend .num{color:var(--ink)}
+  .bar{height:6px;border-radius:2px;margin-top:auto}
+  .bar+.bar{margin-top:2px}
+
+  /* ---------- legend ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}
+  .chip{
+    display:inline-flex;align-items:baseline;gap:6px;border-radius:999px;padding:4px 11px;
+    font-size:.74rem;font-weight:700;color:var(--paper);line-height:1.3;
+  }
+  .chip.light{color:var(--ink)}
+  .chip em{font-style:normal;font-family:var(--mono);font-size:.66rem;opacity:.8;font-weight:400}
+  .key{padding:20px 0 4px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+  .key h2{font-family:var(--display);font-size:.9rem;letter-spacing:.02em;margin:0 0 10px;text-transform:uppercase}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex:none}
+
+  /* ---------- occasional + footer ---------- */
+  .occasional{margin-top:44px;padding:20px;border:1.5px dashed var(--rule);background:var(--paper)}
+  .occasional h2{font-family:var(--display);font-size:1.2rem;margin:0 0 6px;letter-spacing:-.01em}
+  footer{margin-top:38px;padding-top:18px;border-top:2px solid var(--ink);font-size:.82rem;color:var(--ink-soft)}
+  footer a{color:var(--ink)}
+
+  @media (min-width:720px){
+    .weekend{grid-template-columns:1fr 1fr;gap:14px}
+    .colhead{display:grid}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Macedon Ranges · Victoria</p>
+    <h1>Market<span>Weekends</span></h1>
+    <p class="standfirst">Every weekend has a market somewhere in the ranges. Here's which one, which day, and where to check what's on before you drive out.</p>
+  </header>
+
+  <section class="now" id="now" aria-label="This weekend"></section>
+
+  <div class="controls">
+    <button class="toggle" id="farmersOnly" aria-pressed="false">Farmers markets only</button>
+    <button class="ics" id="download">Add to your calendar</button>
+  </div>
+
+  <section class="key">
+    <h2>Colour key</h2>
+    <div class="legend" id="key"></div>
+  </section>
+
+  <main id="ledger"></main>
+
+  <section class="occasional">
+    <h2>Not on a fixed weekend</h2>
+    <p class="meta" style="font-size:.92rem">Hanging Rock Craft Market runs a handful of times a year on dates set by Craft Markets Australia, so it isn't in the grid above.</p>
+    <a class="fb" href="https://www.craftmarkets.com.au/hanging-rock" target="_blank" rel="noopener">Check Hanging Rock dates</a>
+    <a class="fb map" href="https://www.google.com/maps/search/?api=1&query=Hanging%20Rock%20Reserve%2C%20Woodend%20VIC%203442" target="_blank" rel="noopener">Map</a>
+  </section>
+
+  <footer>
+    <p>Dates are worked out from each market's usual pattern (first Saturday, third Sunday, and so on), so this page stays right without anyone updating it. Markets do occasionally move or cancel for weather, fire danger or public holidays — the Facebook links show what's happening each week.</p>
+    <p>Pattern and contacts from the <a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Markets" target="_blank" rel="noopener">Macedon Ranges Shire Council markets list</a>.</p>
+  </footer>
+</div>
+
+<script>
+const SAT = 6, SUN = 0;
+
+const MARKETS = [
+  { id:'woodend-fm', pattern:'1st Sat', colour:'#7A2E43', light:false, mapq:'Woodend Community Centre, High Street, Woodend VIC 3442', name:"Woodend Community Farmers' Market", dow:SAT, nth:1,
+    time:'9am – 1pm', where:'Woodend Community Centre, High St', farmers:true,
+    fb:'https://www.facebook.com/woodendfarmersmarket/' },
+
+  { id:'woodend-lions', pattern:'1st Sat, Sep–May', colour:'#EDA3B7', light:true, mapq:'High Street, Woodend VIC 3442', name:'Woodend Lions Community Market', dow:SAT, nth:1,
+    months:[9,10,11,12,1,2,3,4,5], time:'Morning', where:'Woodend', farmers:false,
+    note:'September to May only',
+    fb:'https://www.facebook.com/people/Woodend-Lions-Community-Market/61552739097467/' },
+
+  { id:'gisborne', pattern:'1st Sun, not Jan', colour:'#2E5A4B', light:false, mapq:'-37.48737,144.59152', name:'Gisborne Olde Time Market', dow:SUN, nth:1,
+    months:[2,3,4,5,6,7,8,9,10,11,12], time:'9am – 2pm', where:'Aitken St & Hamilton St service roads', farmers:true,
+    note:'No market in January',
+    fb:'https://www.facebook.com/GisborneOldeTimeMarket' },
+
+  { id:'kyneton-fm', pattern:'2nd Sat', colour:'#B5761B', light:false, mapq:'St Pauls Park, Piper Street, Kyneton VIC 3444', name:"Kyneton Farmers' Market", dow:SAT, nth:2,
+    time:'8.30am – 1pm', where:"St Paul's Park, Piper St", farmers:true,
+    fb:'https://www.facebook.com/kynetonFM' },
+
+  { id:'kyneton-comm', pattern:'2nd Sat', colour:'#E0B94A', light:true, mapq:'Kyneton VIC 3444', name:'Kyneton Community Market', dow:SAT, nth:2,
+    time:'Morning', where:'Kyneton', farmers:false,
+    fb:'https://www.facebook.com/rotaryclubofkyneton/' },
+
+  { id:'riddells', pattern:'3rd Sat', colour:'#2B5A73', light:false, mapq:'Riddell Primary School, Riddells Creek VIC 3431', name:"Riddells Creek Farmers' Market", dow:SAT, nth:3,
+    time:'9am – 1pm', where:'Riddell Primary School', farmers:true,
+    monthNote:{12:'Twilight market this month'},
+    fb:'https://www.facebook.com/RiddellsCreekFM/' },
+
+  { id:'malmsbury', pattern:'3rd Sun', colour:'#58406E', light:false, mapq:'Malmsbury Village Green, Mollison Street, Malmsbury VIC 3446', name:"Malmsbury Village Farmers' & Artists' Market", dow:SUN, nth:3,
+    time:'9am – 1pm', where:'Village Green, Mollison St', farmers:true,
+    fb:'https://www.facebook.com/malmsburyfm' },
+
+  { id:'lancefield', pattern:'4th Sat', colour:'#A34F26', light:false, mapq:'High Street, Lancefield VIC 3435', name:"Lancefield Farmers' Market", dow:SAT, nth:4,
+    override:{12:3}, time:'9am – 1pm', where:'High St, Lancefield', farmers:true,
+    monthNote:{12:'Third Saturday in December'},
+    fb:'https://www.facebook.com/LancefieldFM/' },
+
+  { id:'macedon', pattern:'5th Sat', colour:'#6E7A2E', light:false, mapq:'Macedon Primary School, 67 Smith Street, Macedon VIC 3440', name:"Macedon Village Farmers' Market", dow:SAT, nth:5,
+    time:'9am – 1pm', where:'Macedon Primary School, 67 Smith St', farmers:true,
+    note:'Fifth Saturdays only — about four times a year',
+    fb:'https://www.facebook.com/macedonvillagefarmersmarket/' }
+];
+
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const nthOf = d => Math.ceil(d.getDate() / 7);
+const sameDay = (a,b) => a.toDateString() === b.toDateString();
+
+function occursOn(date, m){
+  if (date.getDay() !== m.dow) return false;
+  const month = date.getMonth() + 1;
+  if (m.months && !m.months.includes(month)) return false;
+  const want = (m.override && m.override[month]) || m.nth;
+  return nthOf(date) === want;
+}
+
+function marketsOn(date, farmersOnly){
+  return MARKETS.filter(m => occursOn(date, m) && (!farmersOnly || m.farmers));
+}
+
+function marketHTML(m, date){
+  const extra = (m.monthNote && m.monthNote[date.getMonth()+1]) || m.note;
+  return `<div class="mkt">
+    <div class="mkt-name"><span class="dot" style="background:${m.colour}"></span>${m.name}</div>
+    <div class="meta">${m.time} · ${m.where}</div>
+    ${extra ? `<div class="note">${extra}</div>` : ''}
+    <a class="fb" href="${m.fb}" target="_blank" rel="noopener">This week on Facebook →</a>
+    <a class="fb map" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.mapq)}" target="_blank" rel="noopener">Map</a>
+  </div>`;
+}
+
+function slotHTML(date, kind, farmersOnly){
+  const list = marketsOn(date, farmersOnly);
+  const label = `${DAYS[date.getDay()].slice(0,3)} <strong>${date.getDate()} ${MONTHS[date.getMonth()].slice(0,3)}</strong>`;
+  const body = list.length
+    ? list.map(m => marketHTML(m, date)).join('')
+    : `<p class="none">No regular market</p>`;
+  return `<div class="slot ${kind}${list.length ? '' : ' empty'}">
+      <div class="slot-day">${label}</div>${body}
+    </div>`;
+}
+
+/* Saturday that opens the current or next weekend */
+function firstSaturday(){
+  const t = new Date(); t.setHours(0,0,0,0);
+  const shift = t.getDay() === SUN ? -1 : 6 - t.getDay();
+  const s = new Date(t); s.setDate(t.getDate() + shift);
+  return s;
+}
+
+function render(){
+  const farmersOnly = document.getElementById('farmersOnly').getAttribute('aria-pressed') === 'true';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const start = firstSaturday();
+
+  /* this weekend panel */
+  const sat = new Date(start), sun = new Date(start); sun.setDate(sat.getDate()+1);
+  const isNow = sameDay(sat, today) || sameDay(sun, today);
+  const cell = (d, kind) => {
+    const list = marketsOn(d, farmersOnly);
+    return `<div class="now-cell ${kind}">
+      <div class="now-day">${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}</div>
+      ${list.length ? list.map(m => marketHTML(m,d)).join('') : '<p class="none">No regular market</p>'}
+    </div>`;
+  };
+  document.getElementById('now').innerHTML =
+    `<p class="now-label">${isNow ? 'On this weekend' : 'Next weekend'}</p>
+     <div class="now-grid">${cell(sat,'sat')}${cell(sun,'sun')}</div>`;
+
+  /* colour key */
+  document.getElementById('key').innerHTML =
+    MARKETS.filter(m => !farmersOnly || m.farmers).map(chipHTML).join('');
+
+  /* twelve months: grid, legend, then the weekend detail */
+  const byMonth = new Map();
+  for (let i = 0; i < 53; i++){
+    const s = new Date(start); s.setDate(start.getDate() + i*7);
+    const k = s.getFullYear()*12 + s.getMonth();
+    if (!byMonth.has(k)) byMonth.set(k, []);
+    byMonth.get(k).push(s);
+  }
+
+  let html = '';
+  byMonth.forEach((saturdays, k) => {
+    const year = Math.floor(k/12), month = k % 12;
+    html += `<h2 class="month">${MONTHS[month]} <em>${year}</em></h2>`;
+    html += monthGrid(year, month, farmersOnly);
+    html += monthLegend(year, month, farmersOnly);
+    saturdays.forEach(s => {
+      const u = new Date(s); u.setDate(s.getDate() + 1);
+      html += `<article class="weekend">${slotHTML(s,'sat',farmersOnly)}${slotHTML(u,'sun',farmersOnly)}</article>`;
+    });
+  });
+  document.getElementById('ledger').innerHTML = html;
+}
+
+function chipHTML(m){
+  return `<span class="chip${m.light ? ' light' : ''}" style="background:${m.colour}">
+    ${m.name}<em>${m.pattern}</em></span>`;
+}
+
+/* every market day in a given month, as [date, market] pairs */
+function monthMarkets(year, month, farmersOnly){
+  const out = [];
+  const last = new Date(year, month + 1, 0).getDate();
+  for (let d = 1; d <= last; d++){
+    const date = new Date(year, month, d);
+    marketsOn(date, farmersOnly).forEach(m => out.push([date, m]));
+  }
+  return out;
+}
+
+function monthGrid(year, month, farmersOnly){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const last = new Date(year, month + 1, 0).getDate();
+  const firstDow = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
+  const heads = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+    .map((d,i) => `<div class="dow${i>4 ? ' wend' : ''}">${d}</div>`).join('');
+
+  let cells = '';
+  for (let i = 0; i < firstDow; i++) cells += '<div class="day blank"></div>';
+  for (let d = 1; d <= last; d++){
+    const date = new Date(year, month, d);
+    const dow = date.getDay();
+    const wend = (dow === SAT || dow === SUN);
+    const list = marketsOn(date, farmersOnly);
+    const bars = list.map(m => `<span class="bar" style="background:${m.colour}"></span>`).join('');
+    const label = list.length ? ` title="${list.map(m => m.name).join(', ')}"` : '';
+    cells += `<div class="day${wend ? ' wend' : ''}${sameDay(date,today) ? ' today' : ''}"${label}>
+      <span class="num">${d}</span>${bars}</div>`;
+  }
+  return `<div class="cal" role="table" aria-label="${MONTHS[month]} ${year}">${heads}${cells}</div>`;
+}
+
+function monthLegend(year, month, farmersOnly){
+  const seen = new Set(), chips = [];
+  monthMarkets(year, month, farmersOnly).forEach(([, m]) => {
+    if (seen.has(m.id)) return;
+    seen.add(m.id); chips.push(chipHTML(m));
+  });
+  return `<div class="legend">${chips.join('')}</div>`;
+}
+
+document.getElementById('farmersOnly').addEventListener('click', e => {
+  const on = e.currentTarget.getAttribute('aria-pressed') === 'true';
+  e.currentTarget.setAttribute('aria-pressed', String(!on));
+  render();
+});
+
+/* ---------- calendar file ---------- */
+const BYDAY = { 0:'SU', 6:'SA' };
+const esc = s => s.replace(/[,;]/g, m => '\\' + m);
+const pad = n => String(n).padStart(2,'0');
+const stamp = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+
+function firstOccurrence(m, nth, months){
+  const d = new Date(); d.setHours(0,0,0,0);
+  for (let i = 0; i < 400; i++){
+    const t = new Date(d); t.setDate(d.getDate() + i);
+    if (t.getDay() !== m.dow) continue;
+    if (nthOf(t) !== nth) continue;
+    if (months && !months.includes(t.getMonth()+1)) continue;
+    return t;
+  }
+  return null;
+}
+
+function buildICS(){
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Macedon Ranges Market Weekends//EN','CALSCALE:GREGORIAN'];
+  MARKETS.forEach(m => {
+    const rules = [];
+    if (m.override){
+      const overMonths = Object.keys(m.override).map(Number);
+      const mainMonths = (m.months || [1,2,3,4,5,6,7,8,9,10,11,12]).filter(x => !overMonths.includes(x));
+      rules.push({ nth:m.nth, months:mainMonths });
+      overMonths.forEach(mo => rules.push({ nth:m.override[mo], months:[mo] }));
+    } else {
+      rules.push({ nth:m.nth, months:m.months || null });
+    }
+    rules.forEach((r, i) => {
+      const first = firstOccurrence(m, r.nth, r.months);
+      if (!first) return;
+      const rrule = `FREQ=MONTHLY;BYDAY=${r.nth}${BYDAY[m.dow]}` + (r.months ? `;BYMONTH=${r.months.join(',')}` : '');
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${m.id}-${i}@macedonmarkets`,
+        `DTSTAMP:${stamp(new Date())}T000000Z`,
+        `DTSTART:${stamp(first)}T090000`,
+        `DTEND:${stamp(first)}T130000`,
+        `RRULE:${rrule}`,
+        `SUMMARY:${esc(m.name)}`,
+        `LOCATION:${esc(m.where)}`,
+        `DESCRIPTION:${esc(m.time + ' — check the Facebook page for this week: ' + m.fb)}`,
+        `URL:${m.fb}`,
+        'END:VEVENT'
+      );
+    });
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+document.getElementById('download').addEventListener('click', () => {
+  const blob = new Blob([buildICS()], { type:'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'macedon-ranges-markets.ics';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+render();
+</script>
+</body>
+</html>
